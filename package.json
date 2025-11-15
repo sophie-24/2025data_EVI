@@ -1,0 +1,14 @@
+
+{
+  "name": "evi-dashboard-root",
+  "version": "1.0.0",
+  "scripts": {
+    "install-client": "cd client && npm install",
+    "server": "cd server && mvn spring-boot:run",
+    "client": "cd client && npm start",
+    "dev": "concurrently \"npm run server\" \"npm run client\""
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
