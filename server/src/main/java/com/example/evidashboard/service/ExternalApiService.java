@@ -10,6 +10,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClientException;
@@ -61,10 +62,10 @@ public class ExternalApiService {
         );
     }
 
-    private <T, R> List<T> fetchKepcoData(String url, Map<String, String> params,
-                                          Class<R> responseClass,
-                                          Function<R, List<T>> dataExtractor,
-                                          String apiName) {
+    private <T, R> List<T> fetchKepcoData(@NonNull String url, @NonNull Map<String, String> params,
+                                          @NonNull Class<R> responseClass,
+                                          @NonNull Function<R, List<T>> dataExtractor,
+                                          @NonNull String apiName) {
         if (kepcoApiKey == null || kepcoApiKey.isEmpty()) {
             System.err.println("KEPCO API key is not configured. Skipping API call for " + apiName);
             return Collections.emptyList();

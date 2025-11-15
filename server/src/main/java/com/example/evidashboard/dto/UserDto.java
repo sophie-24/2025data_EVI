@@ -14,7 +14,7 @@ public class UserDto {
     private String address;
     private double income;
     private PowerUsageDto powerUsage;
-    private ZScoresDto zScores;
+    private ZScoresDto zScores = new ZScoresDto();
     private double eviScore;
     private boolean isAnomaly;
     private boolean hasChronicDisease;
@@ -37,7 +37,7 @@ public class UserDto {
 
     // Manual All-Args constructor to remove Lombok ambiguity
     public UserDto(String id, String name, int age, String regionCode, String regionName, String address, double income,
-                   PowerUsageDto powerUsage, ZScoresDto zScores, double eviScore, boolean isAnomaly,
+                   PowerUsageDto powerUsage, double eviScore, boolean isAnomaly,
                    boolean hasChronicDisease, boolean isSingleHousehold, String familyType, String housingType,
                    int insulationGrade, boolean hasVoucher, double voucherUtilizationRate,
                    boolean isBasicLivelihoodRecipient, String heatingCoolingQuality, String energyUsagePattern,
@@ -52,7 +52,6 @@ public class UserDto {
         this.address = address;
         this.income = income;
         this.powerUsage = powerUsage;
-        this.zScores = zScores;
         this.eviScore = eviScore;
         this.isAnomaly = isAnomaly;
         this.hasChronicDisease = hasChronicDisease;

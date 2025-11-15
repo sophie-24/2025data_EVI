@@ -67,9 +67,12 @@ public class ApiController {
         summary.put("usersByIncome", users.stream()
             .collect(Collectors.groupingBy(
                 user -> {
-                    if (user.getIncome() <= 1500) return "1500만원 이하";
-                    if (user.getIncome() <= 3000) return "1500만원 - 3000만원";
-                    return "3000만원 이상";
+                    double income = user.getIncome();
+                    if (income <= 1500) return "1500만원 이하";
+                    if (income <= 3000) return "1501만원 - 3000만원";
+                    if (income <= 5000) return "3001만원 - 5000만원";
+                    if (income <= 8000) return "5001만원 - 8000만원";
+                    return "8000만원 초과";
                 },
                 Collectors.counting()
             ))
@@ -159,6 +162,11 @@ public class ApiController {
 
                     WeatherDto regionWeather = weather.stream().filter(w -> w.getRegionCode().equals(region.getCode())).findFirst().orElse(null);
 
+                    // Defensive check for null zScores before returning
+                    if (regionUsers.stream().anyMatch(u -> u.getZScores() == null)) {
+                        System.err.println("CRITICAL: A user with null zScores is about to be sent for region " + region.getCode());
+                    }
+
                     return new DashboardDataDto(
                         region.getCode(), region.getName(), region.getAverageIncome(), region.getSeniorRatio(),
                         region.getGeojson(), regionWeather, regionEvi, vulnerableCount, anomalyCount,
@@ -230,17 +238,14 @@ public class ApiController {
             {"11305", "강북구"}, {"11320", "도봉구"}, {"11350", "노원구"}
         };
         String[] housingTypes = {"옥탑", "반지하", "단독주택", "아파트", "연립주택", "다세대주택", "영구임대"};
-        String[] incomeRanges = {"low", "medium", "high"};
         String[] familyTypes = {"장애인", "다문화가구", "1인가구", "2인가구", "3인가구", "4인가구", "5인가구이상"};
 
         for (String[] region : seoulRegions) {
-            for (String incomeRange : incomeRanges) {
-                for (String familyType : familyTypes) {
-                    for (String housingType : housingTypes) {
-                        // Create 2 users for each specific combination
-                        for (int i = 0; i < 2; i++) {
-                            users.add(createUser(userId++, region[0], region[1], housingType, incomeRange, familyType, rand));
-                        }
+            for (String familyType : familyTypes) {
+                for (String housingType : housingTypes) {
+                    // Create 5 users for each specific combination
+                    for (int i = 0; i < 5; i++) {
+                        users.add(createUser(userId++, region[0], region[1], housingType, familyType, rand));
                     }
                 }
             }
@@ -248,15 +253,14 @@ public class ApiController {
         return users;
     }
 
-    private UserDto createUser(int userId, String regionCode, String regionName, String housingType, String incomeRange, String familyType, Random rand) {
+    private UserDto createUser(int userId, String regionCode, String regionName, String housingType, String familyType, Random rand) {
         String[] names = {"김", "이", "박", "최", "정", "강", "조", "윤", "장", "임"};
         String name = names[rand.nextInt(names.length)] + " 아무개";
-        int age = 30 + rand.nextInt(60);
+        int age = 20 + rand.nextInt(70); // Age range 20-89
 
-        double income;
-        if ("low".equals(incomeRange)) income = 800 + rand.nextDouble() * 700; // 800 ~ 1500
-        else if ("medium".equals(incomeRange)) income = 1501 + rand.nextDouble() * 1499; // 1501 ~ 3000
-        else income = 3001 + rand.nextDouble() * 2000; // 3001 ~ 5000
+        // Generate more diverse income, skewed towards lower incomes
+        // Base income 800, max 8000. Using power of 2 to skew distribution.
+        double income = 800 + (Math.pow(rand.nextDouble(), 2) * 7200);
 
         boolean isDisabled = "장애인".equals(familyType);
         boolean isMulticultural = "다문화가구".equals(familyType);
@@ -273,7 +277,7 @@ public class ApiController {
         return new UserDto(
             "user" + String.format("%04d", userId), name, age, regionCode, regionName,
             regionName + " " + (rand.nextInt(100) + 1) + "번지",
-            income, new PowerUsageDto(currentUsage, normalUsage), null, 0, false,
+            income, new PowerUsageDto(currentUsage, normalUsage), 0, false,
             hasChronicDisease, isSingleHousehold, familyType, housingType, insulationGrade,
             hasVoucher, voucherUtilizationRate, income < 1500, "보통", "안정", false,
             isDisabled, rand.nextDouble() < 0.2, rand.nextDouble() < 0.3, isMulticultural,
